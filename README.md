@@ -1,4 +1,5 @@
 # Application Web de Gestion des Absences des Étudiants
+![CI](https://github.com/Salma-ELQADI/Application-de-gestion-des-absences/actions/workflows/ci.yml/badge.svg?branch=master)
 
 Application Full-Stack de gestion administrative académique développée avec **Laravel 12**, **React 19** et **MySQL**.
 
