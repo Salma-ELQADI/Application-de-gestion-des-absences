@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AffectationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DepartementController;
@@ -50,6 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['data' => $enseignants], 200);
     });
     Route::apiResource('enseignants', EnseignantController::class);
+
+    // Affectations
+    Route::apiResource('affectations', AffectationController::class)->except(['show']);
 
     // Liste des filières pour les listes déroulantes (modules)
     Route::get('/filieres-list', function () {
