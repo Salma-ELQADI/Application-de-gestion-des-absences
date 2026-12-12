@@ -24,4 +24,12 @@ class Departement extends Model
     {
         return $this->hasMany(Filiere::class, 'departement_id');
     }
+
+    /**
+     * Un département possède plusieurs enseignants.
+     */
+    public function enseignants(): HasMany
+    {
+        return $this->hasMany(Enseignant::class, 'departement_id');
+    }
 }

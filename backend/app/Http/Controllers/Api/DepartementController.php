@@ -16,7 +16,7 @@ class DepartementController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Departement::withCount('filieres');
+        $query = Departement::withCount(['filieres', 'enseignants']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -51,7 +51,7 @@ class DepartementController extends Controller
     public function show(Departement $departement): JsonResponse
     {
         $departement->load('filieres');
-        $departement->loadCount('filieres');
+        $departement->loadCount(['filieres', 'enseignants']);
 
         return response()->json([
             'data' => $departement,
@@ -73,7 +73,7 @@ class DepartementController extends Controller
 
     /**
      * Supprimer un département.
-     * Bloqué si des filières y sont rattachées.
+     * Bloqué si des filières ou des enseignants y sont rattachés.
      */
     public function destroy(Departement $departement): JsonResponse
     {
@@ -83,6 +83,15 @@ class DepartementController extends Controller
             return response()->json([
                 'message' => "Impossible de supprimer ce département : il possède {$filieresCount} filière(s) rattachée(s). Veuillez d'abord supprimer ou réaffecter ces filières.",
                 'filieres_count' => $filieresCount,
+            ], 422);
+        }
+
+        $enseignantsCount = $departement->enseignants()->count();
+
+        if ($enseignantsCount > 0) {
+            return response()->json([
+                'message' => "Impossible de supprimer ce département : il possède {$enseignantsCount} enseignant(s) rattaché(s). Veuillez d'abord supprimer ou réaffecter ces enseignants.",
+                'enseignants_count' => $enseignantsCount,
             ], 422);
         }
 

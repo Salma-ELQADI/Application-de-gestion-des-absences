@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DepartementController;
 use App\Http\Controllers\Api\ElementModuleController;
+use App\Http\Controllers\Api\EnseignantController;
 use App\Http\Controllers\Api\FiliereController;
 use App\Http\Controllers\Api\ModuleController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Éléments de module
     Route::apiResource('element-modules', ElementModuleController::class);
+
+    // Enseignants
+    Route::get('/enseignants-list', function () {
+        $enseignants = \App\Models\Enseignant::select('id', 'nom', 'prenom')
+            ->orderBy('nom')
+            ->get();
+
+        return response()->json(['data' => $enseignants], 200);
+    });
+    Route::apiResource('enseignants', EnseignantController::class);
 
     // Liste des filières pour les listes déroulantes (modules)
     Route::get('/filieres-list', function () {
