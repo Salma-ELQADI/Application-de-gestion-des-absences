@@ -4,6 +4,8 @@ import {
   LayoutDashboard,
   Building2,
   BookOpen,
+  Layers,
+  ListTree,
   LogOut,
   GraduationCap,
   Menu,
@@ -17,6 +19,8 @@ const navItems = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Tableau de bord' },
   { to: '/departements',  icon: Building2,       label: 'Départements' },
   { to: '/filieres',      icon: BookOpen,         label: 'Filières' },
+  { to: '/modules',       icon: Layers,           label: 'Modules' },
+  { to: '/element-modules', icon: ListTree,       label: 'Éléments de module' },
 ];
 
 function NavItem({ to, icon: Icon, label, onClick }) {

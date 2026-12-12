@@ -6,6 +6,8 @@ import LoginPage from '../pages/LoginPage';
 import DashboardPage from '../pages/DashboardPage';
 import DepartementsPage from '../pages/DepartementsPage';
 import FilieresPage from '../pages/FilieresPage';
+import ModulesPage from '../pages/ModulesPage';
+import ElementModulesPage from '../pages/ElementModulesPage';
 
 export default function AppRouter() {
   return (
@@ -21,6 +23,8 @@ export default function AppRouter() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/departements" element={<DepartementsPage />} />
               <Route path="/filieres" element={<FilieresPage />} />
+              <Route path="/modules" element={<ModulesPage />} />
+              <Route path="/element-modules" element={<ElementModulesPage />} />
             </Route>
 
             {/* Redirection par défaut */}
