@@ -6,6 +6,8 @@ const breadcrumbMap = {
   '/dashboard':          [{ label: 'Tableau de bord' }],
   '/departements':       [{ label: 'Départements', to: '/departements' }],
   '/filieres':           [{ label: 'Filières', to: '/filieres' }],
+  '/modules':            [{ label: 'Modules', to: '/modules' }],
+  '/element-modules':    [{ label: 'Éléments de module', to: '/element-modules' }],
 };
 
 function getTitle(pathname) {
@@ -13,6 +15,8 @@ function getTitle(pathname) {
     '/dashboard': 'Tableau de bord',
     '/departements': 'Gestion des départements',
     '/filieres': 'Gestion des filières',
+    '/modules': 'Gestion des modules',
+    '/element-modules': 'Gestion des éléments de module',
   };
   return map[pathname] || 'Administration';
 }

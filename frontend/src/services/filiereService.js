@@ -25,4 +25,10 @@ export const filiereService = {
     const response = await api.delete(`/filieres/${id}`);
     return response.data;
   },
+
+  // Pour les listes déroulantes (modules)
+  async getList() {
+    const response = await api.get('/filieres-list');
+    return response.data.data;
+  },
 };

@@ -1,0 +1,81 @@
+name: Quality
+
+# Analyse de qualité : tests avec couverture (PHPUnit/pcov) + SonarCloud.
+# Un fichier de workflow par personne pour éviter les conflits sur ci.yml.
+
+on:
+  push:
+    branches: [master, Hafsa-Elkabili, Meriam-Lakraimi, Meriem_Resouane, Salma-ELQADI]
+  pull_request:
+    branches: [master]
+
+jobs:
+  quality:
+    name: Couverture et SonarCloud
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      # Vide si le secret n'existe pas encore (ou PR depuis un fork) : l'étape Sonar est alors ignorée
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Sonar a besoin de l'historique complet pour attribuer les nouveaux défauts
+
+      - name: Installer PHP (avec pcov pour la couverture)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, pdo_mysql, zip, bcmath
+          coverage: pcov
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+
+      - name: Installer les dépendances backend
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Préparer l'environnement
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Tests avec couverture (seuil minimal 50 %)
+        working-directory: backend
+        run: |
+          php artisan test \
+            --coverage-clover=coverage.xml \
+            --log-junit=junit.xml \
+            --min=50
+
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: |
+            backend/coverage.xml
+            backend/junit.xml
+          if-no-files-found: ignore
+
+      - name: Analyse SonarCloud
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+
+      - name: SonarCloud non configuré
+        if: env.SONAR_TOKEN == ''
+        run: echo "::warning::Secret SONAR_TOKEN absent - analyse SonarCloud ignorée (les tests et la couverture ont bien été exécutés)."
