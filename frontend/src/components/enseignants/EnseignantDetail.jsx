@@ -1,4 +1,5 @@
 import { Building2, Calendar, Hash, Mail, Phone, User } from 'lucide-react';
+import AffectationsSection from './AffectationsSection';
 
 function formatDate(dateStr) {
   if (!dateStr) return '—';
@@ -24,7 +25,7 @@ export default function EnseignantDetail({ enseignant }) {
   if (!enseignant) return null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 max-h-[65vh] overflow-y-auto">
       <Row icon={Hash} label="Identifiant">
         <p className="text-sm font-medium text-gray-800">#{enseignant.id}</p>
       </Row>
@@ -52,6 +53,8 @@ export default function EnseignantDetail({ enseignant }) {
       <Row icon={Calendar} label="Date de création">
         <p className="text-sm text-gray-700">{formatDate(enseignant.created_at)}</p>
       </Row>
+
+      <AffectationsSection key={enseignant.id} enseignantId={enseignant.id} />
     </div>
   );
 }
