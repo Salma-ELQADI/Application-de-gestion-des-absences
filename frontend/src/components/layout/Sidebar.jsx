@@ -6,6 +6,7 @@ import {
   BookOpen,
   Layers,
   ListTree,
+  Users,
   LogOut,
   GraduationCap,
   Menu,
@@ -21,6 +22,7 @@ const navItems = [
   { to: '/filieres',      icon: BookOpen,         label: 'Filières' },
   { to: '/modules',       icon: Layers,           label: 'Modules' },
   { to: '/element-modules', icon: ListTree,       label: 'Éléments de module' },
+  { to: '/enseignants',  icon: Users,            label: 'Enseignants' },
 ];
 
 function NavItem({ to, icon: Icon, label, onClick }) {
