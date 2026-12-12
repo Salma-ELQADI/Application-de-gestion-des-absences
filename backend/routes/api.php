@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DepartementController;
+use App\Http\Controllers\Api\ElementModuleController;
 use App\Http\Controllers\Api\FiliereController;
+use App\Http\Controllers\Api\ModuleController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,6 +32,22 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Filières
     Route::apiResource('filieres', FiliereController::class);
+
+    // Modules
+    Route::get('/modules-list', [ModuleController::class, 'list']);
+    Route::apiResource('modules', ModuleController::class);
+
+    // Éléments de module
+    Route::apiResource('element-modules', ElementModuleController::class);
+
+    // Liste des filières pour les listes déroulantes (modules)
+    Route::get('/filieres-list', function () {
+        $filieres = \App\Models\Filiere::select('id', 'nom', 'code')
+            ->orderBy('nom')
+            ->get();
+
+        return response()->json(['data' => $filieres], 200);
+    });
 
     // Liste des départements pour la liste déroulante (filières)
     Route::get('/departements-list', function () {

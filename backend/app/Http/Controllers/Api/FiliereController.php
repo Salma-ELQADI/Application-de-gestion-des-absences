@@ -78,9 +78,19 @@ class FiliereController extends Controller
 
     /**
      * Supprimer une filière.
+     * Bloqué si des modules y sont rattachés.
      */
     public function destroy(Filiere $filiere): JsonResponse
     {
+        $modulesCount = $filiere->modules()->count();
+
+        if ($modulesCount > 0) {
+            return response()->json([
+                'message' => "Impossible de supprimer cette filière : elle possède {$modulesCount} module(s) rattaché(s). Veuillez d'abord supprimer ou réaffecter ces modules.",
+                'modules_count' => $modulesCount,
+            ], 422);
+        }
+
         $filiere->delete();
 
         return response()->json([
