@@ -10,8 +10,10 @@ RUN composer dump-autoload --optimize --no-dev --no-scripts --ignore-platform-re
 FROM php:8.3-cli-alpine
 WORKDIR /var/www/html
 
-RUN apk add --no-cache libzip-dev oniguruma-dev \
-    && docker-php-ext-install pdo_mysql mbstring zip bcmath
+# Bibliothèques système (libzip: zip/xlsx, oniguruma: mbstring, png/jpeg/freetype: gd)
+RUN apk add --no-cache libzip-dev oniguruma-dev libpng-dev libjpeg-turbo-dev freetype-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_mysql mbstring zip bcmath gd
 
 COPY --from=vendor /app /var/www/html
 
