@@ -31,6 +31,7 @@ export default function EtatsPage() {
   const [fin, setFin] = useState(aujourdhui.toLocaleDateString('en-CA'));
   const [seuil, setSeuil] = useState(3);
   const [lignes, setLignes] = useState([]);
+  const [annee, setAnnee] = useState(aujourdhui.getFullYear());
 
   const periode = useCallback(
     () => (estChef ? bornesMois(mois) : { debut, fin }),
@@ -89,10 +90,10 @@ export default function EtatsPage() {
 
       {user?.role === 'admin' && (
         <div className="card flex items-center justify-between">
-          <span className="text-sm">Backup annuel des absences (fichier CSV)</span>
+          <span className="text-sm flex items-center gap-2">Backup annuel des absences (fichier CSV), année :<input type="number" min="2000" max="2100" value={annee} onChange={(e) => setAnnee(Number(e.target.value) || aujourdhui.getFullYear())} className="form-input w-24" /></span>
           <button className="btn-primary"
             onClick={() => telecharger('/backup/absences',
-              { annee: new Date(fin).getFullYear() }, 'backup-absences.csv')}>
+              { annee }, 'backup-absences.csv')}>
             Télécharger le backup
           </button>
         </div>
