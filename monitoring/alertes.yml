@@ -1,0 +1,10 @@
+groups:
+  - name: application
+    rules:
+      - alert: ApplicationIndisponible
+        expr: up{job="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "L'application est indisponible"
