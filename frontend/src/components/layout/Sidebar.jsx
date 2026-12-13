@@ -26,6 +26,7 @@ const navItems = [
   { to: '/element-modules', icon: ListTree,       label: 'Éléments de module' },
   { to: '/enseignants',  icon: Users,            label: 'Enseignants' },
   { to: '/etudiants',     icon: UserCheck,        label: 'Étudiants' },
+  { to: '/absences', icon: UserCheck, label: 'Absences' },
   { to: '/groupes',       icon: Boxes,            label: 'Groupes TD/TP' },
 ];
 
