@@ -61,7 +61,8 @@ Route::post('groupes/repartir', [\App\Http\Controllers\Api\GroupeController::cla
 Route::apiResource('groupes', \App\Http\Controllers\Api\GroupeController::class);
 Route::post('groupes/{groupe}/etudiants', [\App\Http\Controllers\Api\GroupeController::class, 'affecter']);
 Route::delete('groupes/{groupe}/etudiants/{etudiant}', [\App\Http\Controllers\Api\GroupeController::class, 'retirer']);
-
+    // Absences
+    Route::apiResource('absences', \App\Http\Controllers\Api\AbsenceController::class)->except(['show']);
     // Affectations
     Route::apiResource('affectations', AffectationController::class)->except(['show']);
 
