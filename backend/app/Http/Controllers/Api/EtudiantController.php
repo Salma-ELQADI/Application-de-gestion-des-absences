@@ -21,6 +21,12 @@ class EtudiantController extends Controller
     {
         $query = Etudiant::with(['filiere', 'departement']);
 
+        // Un chef de département ne voit que les étudiants de son département
+        $user = $request->user();
+        if ($user && $user->role === 'chef_departement') {
+            $query->where('departement_id', $user->departement_id);
+        }
+
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {

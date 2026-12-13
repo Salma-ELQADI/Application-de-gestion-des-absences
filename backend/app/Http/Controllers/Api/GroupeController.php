@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGroupeRequest;
 use App\Http\Requests\UpdateGroupeRequest;
 use App\Models\Etudiant;
+use App\Models\Filiere;
 use App\Models\Groupe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,37 @@ use Illuminate\Support\Facades\DB;
 
 class GroupeController extends Controller
 {
+    /**
+     * Département du chef connecté (null pour un administrateur : accès à tout).
+     */
+    private function departementDuChef(Request $request): ?int
+    {
+        $user = $request->user();
+
+        if ($user?->role !== 'chef_departement') {
+            return null;
+        }
+
+        abort_if($user->departement_id === null, 403, "Aucun département n'est rattaché à ce compte.");
+
+        return $user->departement_id;
+    }
+
+    /** Refuse (403) si la filière n'appartient pas au département du chef. */
+    private function autoriserFiliere(Request $request, int $filiereId): void
+    {
+        $dep = $this->departementDuChef($request);
+        if ($dep !== null && Filiere::withoutGlobalScopes()->findOrFail($filiereId)->departement_id !== $dep) {
+            abort(403, "Cette filière n'appartient pas à votre département.");
+        }
+    }
+
+    /** Refuse (403) si le groupe n'appartient pas au département du chef. */
+    private function autoriserGroupe(Request $request, Groupe $groupe): void
+    {
+        $this->autoriserFiliere($request, $groupe->filiere_id);
+    }
+
     /**
      * Liste paginée avec recherche et filtres (type, filière, département).
      */
@@ -29,8 +61,11 @@ class GroupeController extends Controller
         if ($request->filled('filiere_id')) {
             $query->where('filiere_id', $request->input('filiere_id'));
         }
-        if ($request->filled('departement_id')) {   // pour le chef de département
-            $query->whereHas('filiere', fn ($q) => $q->where('departement_id', $request->input('departement_id')));
+
+        // Un chef ne voit que son département ; l'admin peut filtrer par département
+        $dep = $this->departementDuChef($request) ?? $request->input('departement_id');
+        if ($dep) {
+            $query->whereHas('filiere', fn ($q) => $q->where('departement_id', $dep));
         }
 
         $groupes = $query->orderBy('filiere_id')->orderBy('type')->orderBy('nom')
@@ -41,6 +76,8 @@ class GroupeController extends Controller
 
     public function store(StoreGroupeRequest $request): JsonResponse
     {
+        $this->autoriserFiliere($request, (int) $request->input('filiere_id'));
+
         $groupe = Groupe::create($request->validated())->load('filiere')->loadCount('etudiants');
 
         return response()->json([
@@ -52,8 +89,10 @@ class GroupeController extends Controller
     /**
      * Consulter un groupe avec la liste de ses étudiants.
      */
-    public function show(Groupe $groupe): JsonResponse
+    public function show(Request $request, Groupe $groupe): JsonResponse
     {
+        $this->autoriserGroupe($request, $groupe);
+
         $groupe->load(['filiere', 'etudiants'])->loadCount('etudiants');
 
         return response()->json(['data' => $groupe], 200);
@@ -61,6 +100,9 @@ class GroupeController extends Controller
 
     public function update(UpdateGroupeRequest $request, Groupe $groupe): JsonResponse
     {
+        $this->autoriserGroupe($request, $groupe);                          // groupe actuel
+        $this->autoriserFiliere($request, (int) $request->input('filiere_id')); // nouvelle filière
+
         $groupe->update($request->validated());
 
         return response()->json([
@@ -69,8 +111,10 @@ class GroupeController extends Controller
         ], 200);
     }
 
-    public function destroy(Groupe $groupe): JsonResponse
+    public function destroy(Request $request, Groupe $groupe): JsonResponse
     {
+        $this->autoriserGroupe($request, $groupe);
+
         $groupe->delete();   // les affectations disparaissent avec lui (cascade)
 
         return response()->json(['message' => 'Groupe supprimé avec succès.'], 200);
@@ -82,6 +126,8 @@ class GroupeController extends Controller
      */
     public function affecter(Request $request, Groupe $groupe): JsonResponse
     {
+        $this->autoriserGroupe($request, $groupe);
+
         $data = $request->validate([
             'etudiant_ids'   => 'required|array|min:1',
             'etudiant_ids.*' => 'integer|exists:etudiants,id',
@@ -122,8 +168,10 @@ class GroupeController extends Controller
     /**
      * Retirer un étudiant d'un groupe.
      */
-    public function retirer(Groupe $groupe, Etudiant $etudiant): JsonResponse
+    public function retirer(Request $request, Groupe $groupe, Etudiant $etudiant): JsonResponse
     {
+        $this->autoriserGroupe($request, $groupe);
+
         $groupe->etudiants()->detach($etudiant->id);
 
         return response()->json(['message' => 'Étudiant retiré du groupe.'], 200);
@@ -139,6 +187,8 @@ class GroupeController extends Controller
             'filiere_id' => 'required|exists:filieres,id',
             'type'       => 'required|in:TD,TP',
         ]);
+
+        $this->autoriserFiliere($request, (int) $data['filiere_id']);
 
         $groupes = Groupe::where('filiere_id', $data['filiere_id'])
             ->where('type', $data['type'])->orderBy('nom')->get();

@@ -63,7 +63,9 @@ export default function Header() {
       <div className="flex items-center gap-3 shrink-0">
         <div className="text-right hidden sm:block">
           <p className="text-sm font-medium text-gray-800">{user?.name}</p>
-          <p className="text-xs text-gray-500">Administrateur</p>
+          <p className="text-xs text-gray-500">
+            {user?.role === 'chef_departement' ? 'Chef de département' : 'Administrateur'}
+          </p>
         </div>
         <div className="w-9 h-9 rounded-full bg-[#5FA8D3] flex items-center justify-center text-white text-sm font-bold">
           {initials}

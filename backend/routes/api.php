@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login']);
 
 // Routes protégées par Sanctum
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', \App\Http\Middleware\VerifierPortee::class])->group(function () {
 
     // Auth
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -30,7 +30,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
 
     // Départements
-    Route::apiResource('departements', DepartementController::class);
+    Route::apiResource('departements', DepartementController::class)->only(['index', 'show']);
+    Route::apiResource('departements', DepartementController::class)->except(['index', 'show'])
+        ->middleware(\App\Http\Middleware\EnsureAdmin::class);
 
     // Filières
     Route::apiResource('filieres', FiliereController::class);
@@ -51,6 +53,7 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['data' => $enseignants], 200);
     });
     Route::apiResource('enseignants', EnseignantController::class);
+// Étudiants
 Route::post('etudiants/import', [\App\Http\Controllers\Api\EtudiantController::class, 'import']);
 Route::apiResource('etudiants', \App\Http\Controllers\Api\EtudiantController::class);
 
@@ -65,6 +68,8 @@ Route::delete('groupes/{groupe}/etudiants/{etudiant}', [\App\Http\Controllers\Ap
     // Liste des filières pour les listes déroulantes (modules)
     Route::get('/filieres-list', function () {
         $filieres = \App\Models\Filiere::select('id', 'nom', 'code')
+            ->when(request()->user()?->role === 'chef_departement',
+                fn ($q) => $q->where('departement_id', request()->user()->departement_id))
             ->orderBy('nom')
             ->get();
 
