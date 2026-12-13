@@ -61,7 +61,15 @@ Route::post('groupes/repartir', [\App\Http\Controllers\Api\GroupeController::cla
 Route::apiResource('groupes', \App\Http\Controllers\Api\GroupeController::class);
 Route::post('groupes/{groupe}/etudiants', [\App\Http\Controllers\Api\GroupeController::class, 'affecter']);
 Route::delete('groupes/{groupe}/etudiants/{etudiant}', [\App\Http\Controllers\Api\GroupeController::class, 'retirer']);
+    // Absences
+    Route::apiResource('absences', \App\Http\Controllers\Api\AbsenceController::class)->except(['show']);
+        // États
+    Route::get('/etats', [\App\Http\Controllers\Api\EtatController::class, 'index']);
+    Route::get('/etats/export', [\App\Http\Controllers\Api\EtatController::class, 'export']);
 
+    // Backup (admin seulement)
+    Route::get('/backup/absences', [\App\Http\Controllers\Api\BackupController::class, 'absences'])
+        ->middleware(\App\Http\Middleware\EnsureAdmin::class);
     // Affectations
     Route::apiResource('affectations', AffectationController::class)->except(['show']);
 
