@@ -91,6 +91,15 @@ class FiliereController extends Controller
             ], 422);
         }
 
+        $groupesCount = $filiere->groupes()->count();
+
+        if ($groupesCount > 0) {
+            return response()->json([
+                'message' => "Impossible de supprimer cette filière : elle possède {$groupesCount} groupe(s) rattaché(s). Veuillez d'abord supprimer ces groupes.",
+                'groupes_count' => $groupesCount,
+            ], 422);
+        }
+
         $etudiantsCount = $filiere->etudiants()->count();
 
         if ($etudiantsCount > 0) {
