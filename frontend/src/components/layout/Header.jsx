@@ -9,6 +9,8 @@ const breadcrumbMap = {
   '/modules':            [{ label: 'Modules', to: '/modules' }],
   '/element-modules':    [{ label: 'Éléments de module', to: '/element-modules' }],
   '/enseignants':        [{ label: 'Enseignants', to: '/enseignants' }],
+  '/etudiants':          [{ label: 'Étudiants', to: '/etudiants' }],
+  '/groupes':            [{ label: 'Groupes TD/TP', to: '/groupes' }],
 };
 
 function getTitle(pathname) {
@@ -19,6 +21,8 @@ function getTitle(pathname) {
     '/modules': 'Gestion des modules',
     '/element-modules': 'Gestion des éléments de module',
     '/enseignants': 'Gestion des enseignants',
+    '/etudiants': 'Gestion des étudiants',
+    '/groupes': 'Gestion des groupes TD/TP',
   };
   return map[pathname] || 'Administration';
 }

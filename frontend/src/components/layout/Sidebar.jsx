@@ -7,6 +7,8 @@ import {
   Layers,
   ListTree,
   Users,
+  UserCheck,
+  Boxes,
   LogOut,
   GraduationCap,
   Menu,
@@ -23,6 +25,8 @@ const navItems = [
   { to: '/modules',       icon: Layers,           label: 'Modules' },
   { to: '/element-modules', icon: ListTree,       label: 'Éléments de module' },
   { to: '/enseignants',  icon: Users,            label: 'Enseignants' },
+  { to: '/etudiants',     icon: UserCheck,        label: 'Étudiants' },
+  { to: '/groupes',       icon: Boxes,            label: 'Groupes TD/TP' },
 ];
 
 function NavItem({ to, icon: Icon, label, onClick }) {
