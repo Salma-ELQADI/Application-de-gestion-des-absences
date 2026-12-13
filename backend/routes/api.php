@@ -51,6 +51,7 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['data' => $enseignants], 200);
     });
     Route::apiResource('enseignants', EnseignantController::class);
+Route::post('etudiants/import', [\App\Http\Controllers\Api\EtudiantController::class, 'import']);
 Route::apiResource('etudiants', \App\Http\Controllers\Api\EtudiantController::class);
 
     // Affectations

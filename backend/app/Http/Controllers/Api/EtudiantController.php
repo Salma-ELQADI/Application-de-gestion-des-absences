@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Imports\EtudiantsImport;
 use App\Http\Requests\StoreEtudiantRequest;
 use App\Http\Requests\UpdateEtudiantRequest;
 use App\Models\Etudiant;
 use App\Models\Filiere;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class EtudiantController extends Controller
 {
@@ -90,6 +92,31 @@ class EtudiantController extends Controller
 
         return response()->json([
             'message' => 'Étudiant supprimé avec succès.',
+        ], 200);
+    }
+
+    /**
+     * Importer des étudiants depuis un fichier Excel (xlsx, xls) ou CSV.
+     */
+    public function import(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => 'required|file|extensions:xlsx,xls,csv|max:5120',   // 5 Mo maximum
+        ], [
+            'file.required'   => 'Le fichier est obligatoire.',
+            'file.extensions' => 'Le fichier doit être au format xlsx, xls ou csv.',
+            'file.max'        => 'Le fichier ne doit pas dépasser 5 Mo.',
+        ]);
+
+        $import = new EtudiantsImport();
+        Excel::import($import, $request->file('file'));
+
+        $erreurs = count($import->errors);
+
+        return response()->json([
+            'message' => "{$import->imported} étudiant(s) importé(s), {$erreurs} ligne(s) en erreur.",
+            'imported' => $import->imported,
+            'errors' => $import->errors,
         ], 200);
     }
 }
