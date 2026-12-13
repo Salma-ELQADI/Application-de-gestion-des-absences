@@ -91,6 +91,15 @@ class FiliereController extends Controller
             ], 422);
         }
 
+        $etudiantsCount = $filiere->etudiants()->count();
+
+        if ($etudiantsCount > 0) {
+            return response()->json([
+                'message' => "Impossible de supprimer cette filière : elle possède {$etudiantsCount} étudiant(s) rattaché(s). Veuillez d'abord supprimer ou réaffecter ces étudiants.",
+                'etudiants_count' => $etudiantsCount,
+            ], 422);
+        }
+
         $filiere->delete();
 
         return response()->json([
