@@ -34,4 +34,16 @@ class Filiere extends Model
     {
         return $this->hasMany(Module::class, 'filiere_id');
     }
+
+    /** Une entité possède plusieurs étudiants. */
+    public function etudiants(): HasMany
+    {
+        return $this->hasMany(Etudiant::class);
+    }
+
+    /** Une filière possède plusieurs groupes. */
+    public function groupes(): HasMany
+    {
+        return $this->hasMany(Groupe::class, 'filiere_id');
+    }
 }

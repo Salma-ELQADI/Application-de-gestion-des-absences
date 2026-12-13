@@ -32,4 +32,10 @@ class Departement extends Model
     {
         return $this->hasMany(Enseignant::class, 'departement_id');
     }
+
+    /** Une entité possède plusieurs étudiants. */
+    public function etudiants(): HasMany
+    {
+        return $this->hasMany(Etudiant::class);
+    }
 }

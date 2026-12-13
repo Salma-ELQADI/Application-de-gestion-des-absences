@@ -51,6 +51,13 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['data' => $enseignants], 200);
     });
     Route::apiResource('enseignants', EnseignantController::class);
+Route::post('etudiants/import', [\App\Http\Controllers\Api\EtudiantController::class, 'import']);
+Route::apiResource('etudiants', \App\Http\Controllers\Api\EtudiantController::class);
+
+Route::post('groupes/repartir', [\App\Http\Controllers\Api\GroupeController::class, 'repartir']);
+Route::apiResource('groupes', \App\Http\Controllers\Api\GroupeController::class);
+Route::post('groupes/{groupe}/etudiants', [\App\Http\Controllers\Api\GroupeController::class, 'affecter']);
+Route::delete('groupes/{groupe}/etudiants/{etudiant}', [\App\Http\Controllers\Api\GroupeController::class, 'retirer']);
 
     // Affectations
     Route::apiResource('affectations', AffectationController::class)->except(['show']);
