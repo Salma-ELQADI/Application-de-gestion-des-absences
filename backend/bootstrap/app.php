@@ -10,8 +10,10 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: fn () => \Illuminate\Support\Facades\Route::get('/metrics', \App\Http\Controllers\MetricsController::class),
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(\App\Http\Middleware\CompterRequetes::class);
         // On utilise Sanctum en mode token Bearer (pas SPA cookie-based)
         // donc on n'active PAS statefulApi() pour éviter la vérification CSRF
         $middleware->api(prepend: [
