@@ -27,6 +27,7 @@ const navItems = [
   { to: '/enseignants',  icon: Users,            label: 'Enseignants' },
   { to: '/etudiants',     icon: UserCheck,        label: 'Étudiants' },
   { to: '/absences', icon: UserCheck, label: 'Absences' },
+  { to: '/etats', icon: UserCheck, label: 'États' },
   { to: '/groupes',       icon: Boxes,            label: 'Groupes TD/TP' },
 ];
 
