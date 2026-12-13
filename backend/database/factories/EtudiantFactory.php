@@ -16,7 +16,7 @@ class EtudiantFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'filiere_id' => Filiere::factory(),
             // même département que la filière
-            'departement_id' => fn (array $attrs) => Filiere::find($attrs['filiere_id'])->departement_id,
+            'departement_id' => fn (array $attrs) => Filiere::withoutGlobalScopes()->find($attrs['filiere_id'])->departement_id,
         ];
     }
 }

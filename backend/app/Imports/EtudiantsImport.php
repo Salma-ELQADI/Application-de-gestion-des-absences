@@ -78,11 +78,11 @@ class EtudiantsImport implements ToCollection, WithHeadingRow
             }
 
             // 5. CNE et email uniques (dans le fichier ET dans la base)
-            if (isset($cnesVus[$data['cne']]) || Etudiant::where('cne', $data['cne'])->exists()) {
+            if (isset($cnesVus[$data['cne']]) || Etudiant::withoutGlobalScopes()->where('cne', $data['cne'])->exists()) {
                 $this->errors[] = ['ligne' => $ligne, 'erreur' => "CNE déjà existant : {$data['cne']}."];
                 continue;
             }
-            if ($data['email'] && (isset($emailsVus[$data['email']]) || Etudiant::where('email', $data['email'])->exists())) {
+            if ($data['email'] && (isset($emailsVus[$data['email']]) || Etudiant::withoutGlobalScopes()->where('email', $data['email'])->exists())) {
                 $this->errors[] = ['ligne' => $ligne, 'erreur' => "Email déjà utilisé : {$data['email']}."];
                 continue;
             }
