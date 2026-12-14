@@ -1,0 +1,5 @@
+services:
+  backend:
+    image: ${DOCKERHUB_USERNAME}/absences-backend:latest
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/absences-frontend:latest
