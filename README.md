@@ -302,3 +302,4 @@ Importez `postman_collection.json` dans Postman :
 - Pour réinitialiser la BDD : `php artisan migrate:fresh --seed`
 - Les mots de passe ne sont jamais exposés dans le frontend.
 - La suppression d'un département est bloquée si des filières y sont rattachées.
+Redeploy Mon Dec 14 06:00:40 PM +00 2026
