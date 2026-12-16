@@ -81,7 +81,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-[#5FA8D3]" />
-              <h2 className="font-semibold text-[#1B4965]">Derniers départements (démo)</h2>
+              <h2 className="font-semibold text-[#1B4965]">Derniers départements (soutenance)</h2>
             </div>
             <Link
               to="/departements"
